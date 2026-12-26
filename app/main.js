@@ -1,3 +1,4 @@
+import { error } from 'node:console';
 import net from 'node:net';
 
 // Etapa 1: Bind to a port
@@ -8,10 +9,22 @@ console.log('Iniciando servidor HTTP na porta 4221...');
 
 const server = net.createServer((socket) => {
   // Evita crash caso o cliente feche a conexão abruptamente
-  socket.on('error', () => {});
+  socket.on('error', () => {
+    console.error();
+  });
 
   socket.on('data', (chunk) => {
-    socket.write('HTTP/1.1 200 OK\r\n\r\n');
+    const strData = chunk.toString('utf-8');
+    const requestLine = strData.split("\r\n")[0];
+    const [method, target, version] = requestLine.split(' ');
+    console.log({ method, target, version });
+
+    if (target === '/') {
+      socket.write('HTTP/1.1 200 OK\r\n\r\n');
+      socket.end();
+    } 
+
+    socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
   });
 });
 
